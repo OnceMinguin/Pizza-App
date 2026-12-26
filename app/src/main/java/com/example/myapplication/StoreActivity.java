@@ -67,16 +67,12 @@ public class StoreActivity extends AppCompatActivity {
      * @param view
      */
     public void removeOrder(View view) {
-        for (int i = 0; i < allOrder.getSize(); i++) {
-            if (allOrder.getPNumber(i).equals(pNumSpinner.getSelectedItem().toString())) {
-                allOrder.remove(i);
-            }
-        }
-        pNums.remove(pNumSpinner.getSelectedItem());
-        spinAdapter = new ArrayAdapter<String>(this, R.layout.support_simple_spinner_dropdown_item, pNums);
-        pNumSpinner.setAdapter(spinAdapter);
-        pizzaList.setAdapter(null);
-        total.setText("Order Total:");
+        int index = pNumSpinner.getSelectedItemPosition();
+        if (index < 0 || index >= pNums.size()) return;
+        allOrder.remove(index);
+        pNums.remove(index);
+        spinAdapter.notifyDataSetChanged();
+        if (!pNums.isEmpty()) pNumSpinner.setSelection(0);
         display();
     }
 
@@ -84,6 +80,11 @@ public class StoreActivity extends AppCompatActivity {
      * displays all items of the currently selected order
      */
     private void display() {
+        total.setText("Order Total:");
+        if (pNumSpinner.getSelectedItem() == null) {
+            pizzaList.setAdapter(null);
+            return;
+        }
         ArrayList<String> pizzas = new ArrayList<>();
 
         for (int i = 0; i < allOrder.getSize(); i++) {

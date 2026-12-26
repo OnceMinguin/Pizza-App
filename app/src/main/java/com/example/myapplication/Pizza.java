@@ -9,7 +9,7 @@ import java.util.ArrayList;
  */
 public abstract class Pizza {
     protected ArrayList<Topping> toppings = new ArrayList<Topping>();
-    protected Size size;
+    protected Size size = Size.Small;
 
     public abstract double price();
     public abstract void addToppings(Topping topping);

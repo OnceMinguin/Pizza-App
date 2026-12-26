@@ -24,8 +24,7 @@ public class StoresOrders implements Serializable {
         if (file == null)
             return;
         if (file.exists()) {
-            System.out.println("File already exists.");
-            System.exit(1);
+            return;
         }
         try {
             PrintWriter pw = new PrintWriter(file);
@@ -46,8 +45,19 @@ public class StoresOrders implements Serializable {
      * adds an order to the store orders list
      * @param order to add
      */
-    public void add(Order order) {
+    public boolean containsNumber(String number) {
+        for (Order placed : storeOrders) {
+            if (placed.getPNumber().equals(number)) return true;
+        }
+        return false;
+    }
+
+    public boolean add(Order order) {
+        if (!order.checkNumber() || order.getSize() == 0 || containsNumber(order.getPNumber())) {
+            return false;
+        }
         storeOrders.add(order);
+        return true;
     }
 
     /**

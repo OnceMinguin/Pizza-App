@@ -2,10 +2,8 @@ package com.example.myapplication;
 
 import java.util.ArrayList;
 import java.text.DecimalFormat;
-import java.util.StringTokenizer;
 import java.io.Serializable;
 
-import static com.example.myapplication.PizzaMaker.createPizza;
 
 /**
  * Order class that stores the phone number, price,
@@ -15,19 +13,10 @@ import static com.example.myapplication.PizzaMaker.createPizza;
 public class Order implements Serializable{
     private String pNumber;
     private ArrayList<Pizza> pizzas = new ArrayList<>();
-    private double salesTax;
-    private double subTotal;
-    private double total;
 
     private static final double SALES_TAX = .06625;
     private static final int DELUXE_TYPE = 1;
     private static final int HAWAIIAN_TYPE = 2;
-    private static final int NOTHING = 0;
-    private static final int DELUXE_TOPPINGS = 5;
-    private static final int HAWAIIAN_TOPPINGS = 2;
-    private static final int PEPPORONI_TOPPINGS = 1;
-    private static final int SKIPPED_PARAMETERS = 3;
-    private static final int ADDITIONAL = 1;
     public static final DecimalFormat FORMAT = new DecimalFormat( "#0.00" );
 
     /**
@@ -75,7 +64,7 @@ public class Order implements Serializable{
      * @return the subtotal
      */
     public double getSubTotal(){
-        subTotal = 0;
+        double subTotal = 0;
         for (int i = 0; i < pizzas.size(); i++){
             subTotal += pizzas.get(i).price();
         }
@@ -87,8 +76,7 @@ public class Order implements Serializable{
      * @return the sales tax
      */
     public double getSalesTax(){
-        salesTax = subTotal * SALES_TAX;
-        return salesTax;
+        return getSubTotal() * SALES_TAX;
     }
 
     /**
@@ -96,8 +84,7 @@ public class Order implements Serializable{
      * @return the total price
      */
     public double getTotal(){
-        total = salesTax + subTotal;
-        return total;
+        return getSubTotal() + getSalesTax();
     }
 
     /**
@@ -128,83 +115,7 @@ public class Order implements Serializable{
         return string;
     }
 
-    /**
-     * removes a pizza from the order
-     * @param text
-     */
-    public void removePizza(String text) {
-        Pizza compareTo;
-        for (int i = 0; i < pizzas.size(); i++) {
-            StringTokenizer st1 = new StringTokenizer(text, ", ");
-            int total = NOTHING;
-            while(st1.hasMoreTokens()) {
-                st1.nextToken();
-                total++;
-            }
-            st1 = new StringTokenizer(text, ", ");
-
-            StringTokenizer st2 = new StringTokenizer(st1.nextToken(), " ");
-            String flavor = st2.nextToken();
-            compareTo = createPizza(flavor);
-            int toppings;
-            if (flavor.equals("Deluxe")) {
-                toppings = DELUXE_TOPPINGS;
-            } else if (flavor.equals("Hawaiian")) {
-                toppings = HAWAIIAN_TOPPINGS;
-            } else {
-                toppings = PEPPORONI_TOPPINGS;
-            }
-            for (int j = 0; j < toppings + ADDITIONAL; j++) {
-                st1.nextToken();
-            }
-            for (int j = toppings + ADDITIONAL; j < total - SKIPPED_PARAMETERS; j++) {
-                compareTo.addToppings(toTopping(st1.nextToken()));
-            }
-
-            String size = st1.nextToken();
-            if (size.equals("Small")) {
-                compareTo.size = Size.Small;
-            } else if (size.equals("Medium")) {
-                compareTo.size = Size.Medium;
-            } else {
-                compareTo.size = Size.Large;
-            }
-
-            if (pizzas.get(i).equals(compareTo)) {
-                pizzas.remove(i);
-                return;
-            }
-        }
-    }
-
-    /**
-     * converts a topping from string to enum form
-     * @param topping
-     * @return enum form of a topping
-     */
-    private Topping toTopping(String topping){
-        if (topping.equals("BlackOlives")){
-            return Topping.BlackOlives;
-        } else if (topping.equals("GreenPepper")) {
-            return Topping.GreenPepper;
-        } else if (topping.equals("Pineapple")) {
-            return Topping.Pineapple;
-        } else if (topping.equals("Ham")) {
-            return Topping.Ham;
-        } else if (topping.equals("Pepperoni")) {
-            return Topping.Pepperoni;
-        } else if (topping.equals("Sausage")) {
-            return Topping.Sausage;
-        } else if (topping.equals("Chicken")) {
-            return Topping.Chicken;
-        } else if (topping.equals("Beef")) {
-            return Topping.Beef;
-        } else if (topping.equals("Onion")) {
-            return Topping.Onion;
-        } else if (topping.equals("Cheese")) {
-            return Topping.Cheese;
-        } else {
-            return Topping.Mushroom;
-        }
+    public void removePizza(int index) {
+        pizzas.remove(index);
     }
 }

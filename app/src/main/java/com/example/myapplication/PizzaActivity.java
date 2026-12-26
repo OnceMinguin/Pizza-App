@@ -31,7 +31,7 @@ public class PizzaActivity extends AppCompatActivity {
 
     protected Order order = MainActivity.order;
     private Pizza pizza;
-    private String buttonClicked, currSize;
+    private String buttonClicked;
     private final ArrayList<String> select = new ArrayList<>();
     private final ArrayList<String> added = new ArrayList<>();
 
@@ -68,7 +68,6 @@ public class PizzaActivity extends AppCompatActivity {
             @Override
             public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
                 String size = parentView.getItemAtPosition(position).toString();
-                currSize = size;
                 if (size.equals("small")) {
                     pizza.size = Size.Small;
                 } else if (size.equals("medium")) {
@@ -274,14 +273,7 @@ public class PizzaActivity extends AppCompatActivity {
             pizza = createPizza("Pepperoni");
         }
 
-        if (currSize.equals("small")){
-            pizza.size = Size.Small;
-        } else if (currSize.equals("medium")){
-            pizza.size = Size.Medium;
-        } else{
-            pizza.size = Size.Large;
-        }
-
+        pizza.size = temp.size;
         for(int i = pizza.toppings.size(); i < temp.toppings.size(); i++) {
             pizza.addToppings(temp.toppings.get(i));
         }

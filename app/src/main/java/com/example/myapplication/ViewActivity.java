@@ -25,7 +25,7 @@ public class ViewActivity extends AppCompatActivity {
     protected StoresOrders allOrder = MainActivity.allOrders;
 
     private ArrayList<String> pizzas = new ArrayList<>();
-    private int listNum;
+    private int listNum = -1;
     ArrayAdapter arrayAdapter;
     public static final DecimalFormat FORMAT = new DecimalFormat( "#0.00" );
     /**
@@ -70,20 +70,14 @@ public class ViewActivity extends AppCompatActivity {
             toast.show();
             return;
         }
-        for (int i = 0; i < allOrder.getSize(); i++){
-            if(order.getPNumber().equals(allOrder.getPNumber(i))) {
-                Toast toast = Toast.makeText(getApplicationContext(), "This number already has a number.", Toast.LENGTH_SHORT);
-                toast.show();
-                return;
-            }
+        if (isFinishing()) return;
+        if (!allOrder.add(order)) {
+            Toast.makeText(this, "Cannot place this order. Check the phone number.", Toast.LENGTH_SHORT).show();
+            return;
         }
-        allOrder.add(order);
-        Toast toast = Toast.makeText(getApplicationContext(), "Your order was placed.", Toast.LENGTH_SHORT);
-        toast.show();
-        subTotal.setText("Subtotal:");
-        tax.setText("Tax:");
-        total.setText("Total:");
-        pizzaList.setAdapter(null);
+        MainActivity.order = new Order();
+        Toast.makeText(this, "Your order was placed.", Toast.LENGTH_SHORT).show();
+        finish();
     }
 
     /**
@@ -96,9 +90,14 @@ public class ViewActivity extends AppCompatActivity {
             toast.show();
             return;
         }
-        order.removePizza(pizzas.get(listNum));
+        if (listNum < 0 || listNum >= order.getSize()) {
+            Toast.makeText(this, "Select a pizza first.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        order.removePizza(listNum);
         pizzas.remove(listNum);
-        pizzaList.setAdapter(arrayAdapter);
+        listNum = -1;
+        arrayAdapter.notifyDataSetChanged();
         subTotal.setText("Subtotal: " + FORMAT.format(order.getSubTotal()));
         tax.setText("Tax: " + FORMAT.format(order.getSalesTax()));
         total.setText("Total: " + FORMAT.format(order.getTotal()));
